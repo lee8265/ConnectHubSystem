@@ -1,0 +1,115 @@
+
+DROP DATABASE IF EXISTS ConnectHubDB;
+
+-- Create database
+CREATE DATABASE ConnectHubDB;
+USE ConnectHubDB;
+
+ 
+CREATE TABLE users (
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    phone VARCHAR(20),
+    address TEXT,
+    user_type ENUM('Supplier', 'ServiceProvider', 'BusinessCustomer', 'IndividualCustomer', 'Admin') NOT NULL,
+    registration_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+
+CREATE TABLE products (
+    product_id INT PRIMARY KEY AUTO_INCREMENT,
+    supplier_id INT NOT NULL,
+    product_name VARCHAR(100) NOT NULL,
+    description TEXT,
+    price DECIMAL(10,2) NOT NULL,
+    category VARCHAR(50),
+    stock_quantity INT DEFAULT 0,
+    date_added TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_available BOOLEAN DEFAULT TRUE,
+    FOREIGN KEY (supplier_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+ 
+CREATE TABLE services (
+    service_id INT PRIMARY KEY AUTO_INCREMENT,
+    provider_id INT NOT NULL,
+    service_name VARCHAR(100) NOT NULL,
+    description TEXT,
+    price DECIMAL(10,2),
+    category VARCHAR(50),
+    duration VARCHAR(50),
+    date_added TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_available BOOLEAN DEFAULT TRUE,
+    FOREIGN KEY (provider_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+ 
+
+CREATE TABLE requests (
+    request_id INT PRIMARY KEY AUTO_INCREMENT,
+    customer_id INT NOT NULL,
+    supplier_id INT,
+    provider_id INT,
+    product_id INT,
+    service_id INT,
+    request_type ENUM('Product', 'Service') NOT NULL,
+    quantity INT DEFAULT 1,
+    message TEXT,
+    status ENUM('Pending', 'Approved', 'Rejected', 'Completed') DEFAULT 'Pending',
+    request_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    completion_date DATE,
+    FOREIGN KEY (customer_id) REFERENCES users(user_id),
+    FOREIGN KEY (supplier_id) REFERENCES users(user_id),
+    FOREIGN KEY (provider_id) REFERENCES users(user_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id),
+    FOREIGN KEY (service_id) REFERENCES services(service_id)
+);
+
+ 
+
+-- Insert users (5 records)
+INSERT INTO users (username, password, full_name, email, phone, address, user_type) VALUES
+('rego_supplier', 'pass123', 'Rego', 'rego@supplier.co.za', '0821111111', '123 Main St, Johannesburg', 'Supplier'),
+('boikgantsho_provider', 'pass123', 'Boikgantsho', 'boikgantsho@services.co.za', '0822222222', '45 Queen St, Pretoria', 'ServiceProvider'),
+('amahle_customer', 'pass123', 'Amahle', 'amahle@gmail.com', '0833333333', '78 King St, Cape Town', 'IndividualCustomer'),
+('thandeka_business', 'pass123', 'Thandeka Pty Ltd', 'thandeka@abc.co.za', '0114444444', '10 Business Park, Durban', 'BusinessCustomer'),
+('siphelele_business', 'pass123', 'Siphelele Pty Ltd', 'sphe@abc.co.za', '0114444444', '20 River Park, Durban', 'BusinessCustomer'),
+('admin', 'admin123', 'System Admin', 'admin@connecthub.com', '0115555555', 'Head Office, Johannesburg', 'Admin');
+
+-- Insert products (5 records)
+INSERT INTO products (supplier_id, product_name, description, price, category, stock_quantity) VALUES
+(1, 'Laptop Bag', 'Waterproof laptop bag, fits 15 inch', 350.00, 'Accessories', 50),
+(1, 'Wireless Mouse', 'Bluetooth wireless mouse', 250.00, 'Electronics', 100),
+(1, 'USB Cable', 'Type-C fast charging cable', 80.00, 'Cables', 200),
+(1, 'Desk Lamp', 'LED desk lamp with adjustable arm', 450.00, 'Office', 30),
+(1, 'Notebook', 'A5 hardcover notebook', 45.00, 'Stationery', 500);
+
+-- Insert services (5 records)
+INSERT INTO services (provider_id, service_name, description, price, category, duration) VALUES
+(2, 'Web Design', 'Professional website design', 5000.00, 'IT', '2 weeks'),
+(2, 'Tutoring', 'Math and Science tutoring', 300.00, 'Education', 'per hour'),
+(2, 'Plumbing', 'General plumbing repairs', 450.00, 'Home', 'per hour'),
+(2, 'Cleaning', 'Office and home cleaning', 350.00, 'Cleaning', 'per session'),
+(2, 'Graphic Design', 'Logo and branding design', 1500.00, 'Design', '3 days');
+
+-- Insert requests (5 records)
+INSERT INTO requests (customer_id, supplier_id, product_id, request_type, quantity, message, status) VALUES
+(3, 1, 1, 'Product', 2, 'Need two laptop bags urgently', 'Pending'),
+(4, 1, 2, 'Product', 10, 'Bulk order for office', 'Approved'),
+(3, NULL, NULL, 'Service', 1, 'Need website for my small business', 'Pending'),
+(4, NULL, NULL, 'Service', 1, 'Office cleaning required weekly', 'Completed'),
+(3, 1, 3, 'Product', 5, 'USB cables for reselling', 'Rejected');
+
+-- =============================================
+-- VERIFY DATA
+-- =============================================
+SELECT 'Users Count:' AS '', COUNT(*) FROM users
+UNION ALL
+SELECT 'Products Count:' AS '', COUNT(*) FROM products
+UNION ALL
+SELECT 'Services Count:' AS '', COUNT(*) FROM services
+UNION ALL
+SELECT 'Requests Count:' AS '', COUNT(*) FROM requests;
